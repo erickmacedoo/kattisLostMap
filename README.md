@@ -159,4 +159,4 @@ Distâncias de até 10⁷ − 1 são exatas em `double`, que é o tipo do peso n
 
 ## 13. Evidência do Accepted
 
-> Inserir aqui o print da página de submissão do Kattis.
+> ![Evidência da submissão ao Kattis](evidencias/accepted.png)
