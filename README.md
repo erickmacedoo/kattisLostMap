@@ -30,19 +30,19 @@ Java.
 
 ### Compilação
 ```bash
-javac -sourcepath src -d out src/Main.java
+javac -d out src/Main.java
 ```
 
 ### Execução
 A entrada é lida pela entrada padrão e a saída vai para a saída padrão.
 
 ```bash
-java -cp src Main < entrada.txt
+java -cp out Main < entrada.txt
 ```
 
 No PowerShell (Windows):
 ```powershell
-Get-Content entrada.txt | java -cp src Main
+Get-Content entrada.txt | java -cp out Main
 ```
 
 ### Exemplo
@@ -67,6 +67,9 @@ A tabela é modelada como um **grafo completo, não direcionado e ponderado**:
 - **Peso:** a distância `d[i][j]` da tabela.
 
 As estradas reais são exatamente as arestas da **árvore geradora mínima** desse grafo. Para dois vilarejos que não são ligados por uma estrada, o caminho entre eles passa por 2 ou mais estradas de comprimento positivo, então a distância é **estritamente maior** que cada estrada do caminho. Assim, essa aresta é sempre a mais pesada do ciclo que formaria com a árvore, e nunca entra. Já as estradas reais têm distância igual ao próprio comprimento. Por isso a árvore geradora mínima é **única** e é a rede original.
+
+### Envio ao Kattis
+Enviar apenas o arquivo `src/Main.java`. A classe principal é `Main`, e o nome do arquivo pode ser qualquer um.
 
 ## 6. Algoritmo
 
@@ -94,13 +97,25 @@ Foi usada a classe **`PrimMST`** da biblioteca `algs4`, disponibilizada pelo pro
 
 - [PrimMST.java - disponibilizado pelo repositório do professor](https://github.com/carubbi/RPG/blob/main/algs4-java/algs4/PrimMST.java)
 
-Ela usa `EdgeWeightedGraph` (listas de adjacência de objetos `Edge`, em `Bag`) e `IndexMinPQ` (fila de prioridade indexada). As demais classes de `src/algs4/` (`In`, `StdIn`, `StdOut`, `StdRandom`, `Queue`, `Stack`, `UF`) são dependências que o código do algs4 referencia.
+Ela usa `EdgeWeightedGraph` (listas de adjacência de objetos `Edge`, em `Bag`), `IndexMinPQ` (fila de prioridade indexada) e `Queue` (para devolver as arestas). Essas seis classes (`Bag`, `Queue`, `Edge`, `EdgeWeightedGraph`, `IndexMinPQ` e `PrimMST`) estão copiadas da mesma fonte para dentro de `src/Main.java`.
 
 ## 8. Alterações
 
-**Nas classes do algs4: nenhuma.** Os 12 arquivos de `src/algs4/` são idênticos aos do repositório do algs4.
- 
-A única diferença é a **forma da entrada**. O `PrimMST` recebe um `EdgeWeightedGraph`, e o problema entrega uma matriz. Por isso o `Main.java` faz:
+**Na lógica do algoritmo: nenhuma.** O construtor, `prim`, `scan` e `edges` do `PrimMST`, assim como `IndexMinPQ`, `EdgeWeightedGraph`, `Edge`, `Bag` e `Queue`, estão iguais aos do repositório do algs4.
+
+Para caber em um único arquivo e compilar sozinho no Kattis, foram feitos apenas ajustes mecânicos:
+
+| Ajuste | Onde | Motivo |
+|---|---|---|
+| Retirados `package`, `public` e comentários | todas as classes | uma única unidade de compilação; sem `public` (inclusive na `Main`), o arquivo pode ter qualquer nome |
+| Retirado o `main` de demonstração | todas as classes | era só exemplo de uso e dependia de `In`, `StdIn` e `StdOut` |
+| Retirados os construtores `EdgeWeightedGraph(int V, int E)`, `EdgeWeightedGraph(In in)` e `EdgeWeightedGraph(EdgeWeightedGraph G)` | `EdgeWeightedGraph` | gerar grafo aleatório (`StdRandom`), ler de arquivo (`In`) e copiar (`Stack`); nenhum é usado |
+| Retirados `check()` e a linha `assert check(graph);` | `PrimMST` | verificação interna com `UF`, que só rodava com assertivas ligadas |
+| Não incluídas `In`, `StdIn`, `StdOut`, `StdRandom`, `Stack` e `UF` | – | só eram usadas nos trechos retirados |
+
+Cada classe foi comparada com a original: só houve remoções e a troca de `public class` por `class`.
+
+A única adaptação do código nosso é a **forma da entrada**. O `PrimMST` recebe um `EdgeWeightedGraph`, e o problema entrega uma matriz. Por isso o `Main.java` faz:
  
 | Etapa | O que o `Main` faz |
 |---|---|
@@ -114,7 +129,7 @@ O `i < j` evita duplicar: a matriz é simétrica, então só a metade de cima vi
 ## 9. Justificativas
 
 - **Prim e não Kruskal:** no nosso grafo completo, os dois ficam na mesma ordem de tempo (`O(V² log V)`), mas o Prim guarda só `V` itens na fila, enquanto o Kruskal guarda e ordena as 3,1 milhões de arestas. Nos testes, o Prim funcionou com 256 MB de heap e o Kruskal falhou com 320 MB. O Prim também foi mais rápido ou igual nos três formatos de rede testados.
-- **Não alterar o algs4:** a classe já é a implementação conhecida e testada do algoritmo. Mudar só a entrada reduz o risco de erro e deixa a explicação simples.
+- **Não alterar a lógica do algs4:** a classe já é a implementação conhecida e testada do algoritmo. Mudar só a entrada reduz o risco de erro e deixa a explicação simples. O arquivo único exigiu apenas retirar o que o problema não usa.
 - **Entrada rápida:** a matriz chega a 6,25 milhões de números, então não se usa `Scanner`.
 - **Saída com `u < v`, em ordem crescente:** mesmo formato dos exemplos do enunciado.
 - **Empates não importam:** como a árvore geradora mínima é única (seção 5), qualquer desempate devolve a mesma saída.
@@ -133,6 +148,8 @@ A saída está correta quando as `n - 1` linhas formam exatamente a rede origina
 | Exemplo 1 | `n = 4` | `1 2`, `1 3`, `1 4` | confere |
 | Exemplo 2 | `n = 7` | `1 4`, `1 5`, `2 4`, `3 5`, `4 6`, `4 7` | confere |
 | Instância pequena | `n = 5` (seção 4) | `1 2`, `1 3`, `3 4`, `3 5` | confere |
+
+Todos os casos de teste, com entrada e saída esperada, estão em [`dados/casos-de-teste.txt`](./dados/casos-de-teste.txt).
 
 ## 11. Complexidade
 
@@ -160,3 +177,5 @@ Distâncias de até 10⁷ − 1 são exatas em `double`, que é o tipo do peso n
 ## 13. Evidência do Accepted
 
 > ![Evidência da submissão ao Kattis](evidencias/accepted.png)
+
+Submissão 20939399, problema Lost Map, linguagem Java: **Accepted**, 19/19 casos de teste, tempo de execução 2,67 s.
